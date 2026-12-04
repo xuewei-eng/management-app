@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.pnpm-store/
+node-compile-cache/
+.DS_Store
+*.local
