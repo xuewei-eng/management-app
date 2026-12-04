@@ -47,6 +47,18 @@ export async function putRecords(storeName, records) {
   });
 }
 
+// Save the task and mark its source interest as converted in one transaction.
+export async function convertInterestRecord(task, interest) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(['tasks', 'interests'], 'readwrite');
+    transaction.objectStore('tasks').put(task);
+    transaction.objectStore('interests').put(interest);
+    transaction.oncomplete = () => { db.close(); resolve({ task, interest }); };
+    transaction.onabort = transaction.onerror = () => { db.close(); reject(transaction.error); };
+  });
+}
+
 export async function deleteRecord(storeName, id) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
